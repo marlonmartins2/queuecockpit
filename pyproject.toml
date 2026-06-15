@@ -140,6 +140,7 @@ omit = ["queuecockpit/web/*"]
 
 [tool.coverage.report]
 show_missing = true
+fail_under = 85
 exclude_also = [
     "if TYPE_CHECKING:",
     "raise NotImplementedError",
