@@ -176,3 +176,14 @@ class HealthStatus(BaseModel):
     queue_name: str | None = None
     latency_ms: float | None = None
     detail: str | None = None
+
+
+class JobEvent(BaseModel):
+    """A recorded status transition for a job (history audit trail)."""
+
+    job_id: str
+    status: JobStatus
+    function: str | None = None
+    success: bool | None = None
+    finish_time: datetime | None = None
+    observed_at: datetime
