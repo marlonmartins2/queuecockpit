@@ -67,11 +67,14 @@ dev = [
     "mypy>=1.10",
 ]
 
+# The compiled SPA lives under queuecockpit/web/static and is git-ignored; force it into
+# both the sdist and the wheel (uv builds the wheel from the sdist) so a `pip install`
+# ships a working dashboard.
+[tool.hatch.build]
+artifacts = ["queuecockpit/web/static/**/*"]
+
 [tool.hatch.build.targets.wheel]
 packages = ["queuecockpit"]
-# The compiled SPA lives under queuecockpit/web/static and is git-ignored; force it
-# into the wheel so a `pip install` ships a working dashboard.
-artifacts = ["queuecockpit/web/static/**/*"]
 
 [tool.hatch.build.targets.sdist]
 include = ["queuecockpit", "tests", "examples", "README.md", "LICENSE"]

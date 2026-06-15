@@ -1,0 +1,63 @@
+# Demo stack: Redis + an arq worker + a one-shot seeder + the queuecockpit dashboard.
+#
+#   docker compose -f examples/docker-compose.yml up --build
+#   open http://localhost:8000
+#
+# The worker and seeder reuse the queuecockpit image (which ships arq) and mount this
+# examples/ directory so their task definitions are importable.
+
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 2s
+      retries: 10
+
+  cockpit:
+    build:
+      context: ..
+    image: queuecockpit:latest
+    environment:
+      QUEUECOCKPIT_REDIS_URL: redis://redis:6379
+      QUEUECOCKPIT_POLL_INTERVAL_SECONDS: "3"
+    ports:
+      - "8000:8000"
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    image: queuecockpit:latest
+    working_dir: /app
+    entrypoint: ["arq"]
+    command: ["examples.worker.WorkerSettings"]
+    environment:
+      REDIS_URL: redis://redis:6379
+      PYTHONPATH: /app
+    volumes:
+      - ./:/app/examples:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      cockpit:
+        condition: service_started
+
+  seed:
+    image: queuecockpit:latest
+    working_dir: /app
+    entrypoint: ["python", "-m", "examples.seed"]
+    environment:
+      REDIS_URL: redis://redis:6379
+      PYTHONPATH: /app
+    volumes:
+      - ./:/app/examples:ro
+    restart: "no"
+    depends_on:
+      redis:
+        condition: service_healthy
+      worker:
+        condition: service_started
