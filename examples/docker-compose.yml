@@ -31,6 +31,8 @@ services:
         condition: service_healthy
 
   worker:
+    build:
+      context: ..
     image: queuecockpit:latest
     working_dir: /app
     entrypoint: ["arq"]
@@ -47,6 +49,8 @@ services:
         condition: service_started
 
   seed:
+    build:
+      context: ..
     image: queuecockpit:latest
     working_dir: /app
     entrypoint: ["python", "-m", "examples.seed"]

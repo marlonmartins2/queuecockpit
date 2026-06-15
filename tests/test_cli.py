@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import pytest
@@ -11,6 +12,17 @@ from queuecockpit.cli import app
 
 runner = CliRunner()
 
+_ANSI_RE = re.compile(r"\x1b\[[0-9;]*m")
+
+
+def _help_text(*args: str) -> str:
+    """Render help with a fixed wide terminal so Rich never wraps or truncates
+    option names, then strip ANSI styling. Keeps the assertion deterministic
+    across environments (local TTY vs. CI without one)."""
+    result = runner.invoke(app, [*args, "--help"], env={"COLUMNS": "200"})
+    assert result.exit_code == 0
+    return _ANSI_RE.sub("", result.stdout)
+
 
 def test_version() -> None:
     result = runner.invoke(app, ["--version"])
@@ -19,10 +31,9 @@ def test_version() -> None:
 
 
 def test_help_lists_options() -> None:
-    result = runner.invoke(app, ["--help"])
-    assert result.exit_code == 0
-    assert "--redis-url" in result.stdout
-    assert "--no-history" in result.stdout
+    output = _help_text()
+    assert "--redis-url" in output
+    assert "--no-history" in output
 
 
 def test_serve_builds_app_and_runs_uvicorn(monkeypatch: pytest.MonkeyPatch) -> None:

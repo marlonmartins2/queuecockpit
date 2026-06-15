@@ -49,9 +49,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/queuecockpit/queuecockpit"
-Repository = "https://github.com/queuecockpit/queuecockpit"
-Issues = "https://github.com/queuecockpit/queuecockpit/issues"
+Homepage = "https://github.com/marlonmartins2/queuecockpit"
+Repository = "https://github.com/marlonmartins2/queuecockpit"
+Issues = "https://github.com/marlonmartins2/queuecockpit/issues"
 
 [project.scripts]
 queuecockpit = "queuecockpit.cli:app"
