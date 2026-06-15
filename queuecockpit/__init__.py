@@ -8,6 +8,8 @@ requires a Redis connection.
 
 from __future__ import annotations
 
+from queuecockpit.api.app import create_app, mount_cockpit
+
 __version__ = "0.1.0"
 
-__all__ = ["__version__"]
+__all__ = ["__version__", "create_app", "mount_cockpit"]
