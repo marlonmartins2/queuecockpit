@@ -119,7 +119,7 @@ warn_unused_ignores = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "fakeredis.*"]
+module = ["arq.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
